@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bazaar Makanan Nusantara - Loro Pinara</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        .batik-pattern {
+            background-image: 
+                radial-gradient(circle at 25% 25%, #8B4513 2px, transparent 2px),
+                radial-gradient(circle at 75% 75%, #D2691E 1px, transparent 1px),
+                linear-gradient(45deg, transparent 40%, rgba(139, 69, 19, 0.1) 50%, transparent 60%);
+            background-size: 40px 40px, 30px 30px, 20px 20px;
+            background-position: 0 0, 15px 15px, 0 0;
+        }
+        
+        .traditional-border {
+            border-image: linear-gradient(45deg, #8B4513, #D2691E, #CD853F) 1;
+            border-width: 3px;
+            border-style: solid;
+        }
+        
+        .countdown-digit {
+            background: linear-gradient(135deg, #8B4513, #D2691E);
+            color: white;
+            border-radius: 8px;
+            padding: 1rem;
+            min-width: 60px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(139, 69, 19, 0.3);
+        }
+        
+        .menu-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 2px solid #D2691E;
+            transition: all 0.3s ease;
+        }
+        
+        .menu-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(139, 69, 19, 0.2);
+        }
+        
+        .menu-image-container {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .menu-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity 0.3s ease;
+        }
+        
+        .menu-emoji-fallback {
+            font-size: 3rem;
+            color: #D2691E;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+        }
+        
+        .cart-floating {
+            position: fixed;
+            top: 50%;
+            right: 20px;
+            transform: translateY(-50%);
+            z-index: 1000;
+            background: linear-gradient(135deg, #8B4513, #D2691E);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(139, 69, 19, 0.4);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .cart-floating:hover {
+            transform: translateY(-50%) scale(1.1);
+        }
+        
+        .cart-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #DC2626;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .cart-sidebar {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100%;
+            background: white;
+            box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+            transition: right 0.3s ease;
+            z-index: 1001;
+            overflow-y: auto;
+        }
+        
+        .cart-sidebar.open {
+            right: 0;
+        }
+        
+        .cart-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .cart-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full batik-pattern"><!-- Navigation -->
+  <nav class="bg-white/90 backdrop-blur-md shadow-lg fixed top-0 left-0 right-0 z-50 transition-transform duration-300" id="navbar">
+   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center h-16">
+     <div class="flex items-center space-x-4">
+      <div id="logo-container" class="w-12 h-12 bg-gradient-to-br from-amber-600 to-orange-600 rounded-full flex items-center justify-center overflow-hidden"><img id="company-logo" class="w-full h-full object-cover rounded-full" src="" alt="Logo" style="display: none;" onerror="this.style.display='none';"> <span id="logo-fallback" class="text-white font-bold text-xl">🍛</span>
+      </div>
+      <div>
+       <h1 id="company-name" class="text-xl font-bold text-amber-800">LoroPinara</h1>
+       <p id="company-slogan" class="text-sm text-amber-600">Reviving Tradition, Shaping The Future</p>
+      </div>
+     </div>
+     <div class="hidden md:flex space-x-6"><a href="#countdown" class="text-amber-800 hover:text-amber-600 font-medium">Acara</a> <a href="#menu" class="text-amber-800 hover:text-amber-600 font-medium">Menu</a> <a href="#sponsors" class="text-amber-800 hover:text-amber-600 font-medium">Sponsor</a> <a href="#contact" class="text-amber-800 hover:text-amber-600 font-medium">Kontak</a>
+     </div>
+    </div>
+   </div>
+  </nav><!-- Floating Cart Button -->
+  <div class="cart-floating" onclick="toggleCart()">
+   <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.5 6M7 13l-1.5 6m0 0h9m-9 0V19a2 2 0 002 2h6a2 2 0 002-2v-1M9 19h6"></path>
+   </svg>
+   <div id="cart-badge" class="cart-badge" style="display: none;">
+    0
+   </div>
+  </div><!-- Cart Overlay -->
+  <div id="cart-overlay" class="cart-overlay" onclick="toggleCart()"></div><!-- Cart Sidebar -->
+  <div id="cart-sidebar" class="cart-sidebar">
+   <div class="p-6 border-b">
+    <div class="flex justify-between items-center">
+     <h2 class="text-xl font-bold text-amber-800">Keranjang Belanja</h2><button onclick="toggleCart()" class="text-gray-500 hover:text-gray-700">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+      </svg></button>
+    </div>
+   </div>
+   <div id="cart-items" class="p-6">
+    <p class="text-gray-500 text-center">Keranjang masih kosong</p>
+   </div>
+   <div class="border-t p-6">
+    <div class="flex justify-between items-center mb-4"><span class="font-bold text-lg">Total:</span> <span id="cart-total" class="font-bold text-lg text-amber-600">Rp 0</span>
+    </div><button id="checkout-btn" onclick="checkout()" class="w-full bg-gradient-to-r from-amber-600 to-orange-600 text-white py-3 rounded-lg font-medium hover:from-amber-700 hover:to-orange-700 transition-all disabled:opacity-50" disabled> Pesan via WhatsApp </button>
+   </div>
+  </div>
+  <main class="min-h-full pt-16"><!-- Countdown Section -->
+   <section id="countdown" class="py-20 px-4 relative overflow-hidden"><!-- Market Background -->
+    <div class="absolute inset-0 opacity-10">
+     <div class="w-full h-full bg-gradient-to-br from-amber-100 to-orange-100"><!-- Market stalls pattern -->
+      <div class="absolute inset-0" style="background-image: 
+                        repeating-linear-gradient(90deg, transparent 0px, transparent 80px, rgba(139, 69, 19, 0.1) 80px, rgba(139, 69, 19, 0.1) 120px),
+                        repeating-linear-gradient(0deg, transparent 0px, transparent 60px, rgba(210, 105, 30, 0.1) 60px, rgba(210, 105, 30, 0.1) 80px);
+                        background-size: 120px 80px;">
+      </div><!-- Market items scattered -->
+      <div class="absolute top-10 left-10 text-4xl opacity-30">
+       🏪
+      </div>
+      <div class="absolute top-20 right-20 text-3xl opacity-25">
+       🍎
+      </div>
+      <div class="absolute bottom-20 left-20 text-3xl opacity-25">
+       🥕
+      </div>
+      <div class="absolute bottom-10 right-10 text-4xl opacity-30">
+       🛒
+      </div>
+      <div class="absolute top-1/3 left-1/4 text-2xl opacity-20">
+       🍌
+      </div>
+      <div class="absolute top-2/3 right-1/3 text-2xl opacity-20">
+       🥬
+      </div>
+      <div class="absolute top-1/2 left-10 text-3xl opacity-25">
+       ⛺
+      </div>
+      <div class="absolute top-1/4 right-1/4 text-2xl opacity-20">
+       🍊
+      </div>
+     </div>
+    </div>
+    <div class="max-w-4xl mx-auto text-center relative z-10">
+     <h2 class="text-4xl md:text-5xl font-bold text-amber-800 mb-4">Balinosa 2025</h2>
+     <p class="text-xl text-amber-700 mb-8">Kalian ingin merasakan sensasi makanan tradisional datang ke stand kami yaa!!</p>
+     <div class="bg-white/90 backdrop-blur-md rounded-2xl p-8 shadow-xl traditional-border mb-8">
+      <h3 class="text-2xl font-bold text-amber-800 mb-6">Countdown Menuju Acara</h3>
+      <p id="event-date-display" class="text-lg text-amber-700 mb-6">13 November 2025</p>
+      <div class="flex justify-center space-x-4 mb-6">
+       <div class="countdown-digit">
+        <div id="days" class="text-2xl font-bold">
+         00
+        </div>
+        <div class="text-sm">
+         Hari
+        </div>
+       </div>
+       <div class="countdown-digit">
+        <div id="hours" class="text-2xl font-bold">
+         00
+        </div>
+        <div class="text-sm">
+         Jam
+        </div>
+       </div>
+       <div class="countdown-digit">
+        <div id="minutes" class="text-2xl font-bold">
+         00
+        </div>
+        <div class="text-sm">
+         Menit
+        </div>
+       </div>
+       <div class="countdown-digit">
+        <div id="seconds" class="text-2xl font-bold">
+         00
+        </div>
+        <div class="text-sm">
+         Detik
+        </div>
+       </div>
+      </div>
+      <p class="text-amber-600">📍 SMAN 1 Bandung</p>
+     </div>
+    </div>
+   </section><!-- Menu Section -->
+   <section id="menu" class="py-20 px-4 bg-white/20">
+    <div class="max-w-6xl mx-auto">
+     <h2 class="text-4xl font-bold text-center text-amber-800 mb-12">Menu Spesial Nusantara</h2>
+     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"><!-- Sate Asin -->
+      <div class="menu-card rounded-xl p-6">
+       <div class="menu-image-container mb-4"><img id="sate-image" class="menu-image" src="" alt="Sate Asin" style="display: none;" onerror="this.style.display='none';">
+        <div id="sate-fallback" class="menu-emoji-fallback">
+         🍢
+        </div>
+       </div>
+       <h3 class="text-xl font-bold text-amber-800 mb-2">Cate Acin</h3>
+       <p class="text-gray-600 mb-4">Sate ayam empuk, lontong lembut, dan koya gurih yang nyatu sempurna </p>
+       <div class="flex justify-between items-center mb-4"><span class="text-2xl font-bold text-amber-600">Rp 15.000</span>
+       </div><button onclick="addToCart('Sate Asin', 15000)" class="w-full bg-gradient-to-r from-amber-600 to-orange-600 text-white py-2 rounded-lg hover:from-amber-700 hover:to-orange-700 transition-all"> Tambah ke Keranjang </button>
+      </div><!-- Ketan -->
+      <div class="menu-card rounded-xl p-6">
+       <div class="menu-image-container mb-4"><img id="ketan-image" class="menu-image" src="" alt="Ketan" style="display: none;" onerror="this.style.display='none';">
+        <div id="ketan-fallback" class="menu-emoji-fallback">
+         🍚
+        </div>
+       </div>
+       <h3 class="text-xl font-bold text-amber-800 mb-2">Ketanee</h3>
+       <p class="text-gray-600 mb-4">Nikmati lembutnya ketan hangat dengan saus keju manis gurih, plus topping spesial</p>
+       <div class="flex justify-between items-center mb-4"><span class="text-2xl font-bold text-amber-600">Rp 10.000</span>
+       </div><button onclick="addToCart('Ketan', 10000)" class="w-full bg-gradient-to-r from-amber-600 to-orange-600 text-white py-2 rounded-lg hover:from-amber-700 hover:to-orange-700 transition-all"> Tambah ke Keranjang </button>
+      </div><!-- Es Cekek -->
+      <div class="menu-card rounded-xl p-6">
+       <div class="menu-image-container mb-4"><img id="escekek-image" class="menu-image" src="" alt="Es Cekek" style="display: none;" onerror="this.style.display='none';">
+        <div id="escekek-fallback" class="menu-emoji-fallback">
+         🧊
+        </div>
+       </div>
+       <h3 class="text-xl font-bold text-amber-800 mb-2">Segeree</h3>
+       <p class="text-gray-600 mb-4">Es plastik klasik dengan rasa yang nyegerin ti jero tikoro nepi ka jero hate</p>
+       <div class="flex justify-between items-center mb-4"><span class="text-2xl font-bold text-amber-600">Rp 8.000</span>
+       </div><button onclick="addToCart('Es Cekek', 8000)" class="w-full bg-gradient-to-r from-amber-600 to-orange-600 text-white py-2 rounded-lg hover:from-amber-700 hover:to-orange-700 transition-all"> Tambah ke Keranjang </button>
+      </div><!-- Siomay -->
+      <div class="menu-card rounded-xl p-6">
+       <div class="menu-image-container mb-4"><img id="siomay-image" class="menu-image" src="" alt="Siomay" style="display: none;" onerror="this.style.display='none';">
+        <div id="siomay-fallback" class="menu-emoji-fallback">
+         🥟
+        </div>
+       </div>
+       <h3 class="text-xl font-bold text-amber-800 mb-2">Soyumi</h3>
+       <p class="text-gray-600 mb-4">Kulit lembut, isi ayam gurih juicy, disajikan hangat dengan saus asam pedas nyegerin, Aromanya wangi, rasanya melah pisan — tiap gigitan bikin nagih!</p>
+       <div class="flex justify-between items-center mb-4"><span class="text-2xl font-bold text-amber-600">Rp 12.000</span>
+       </div><button onclick="addToCart('Siomay', 12000)" class="w-full bg-gradient-to-r from-amber-600 to-orange-600 text-white py-2 rounded-lg hover:from-amber-700 hover:to-orange-700 transition-all"> Tambah ke Keranjang </button>
+      </div><!-- Cendol -->
+      <div class="menu-card rounded-xl p-6">
+       <div class="menu-image-container mb-4"><img id="cendol-image" class="menu-image" src="" alt="Cendol" style="display: none;" onerror="this.style.display='none';">
+        <div id="cendol-fallback" class="menu-emoji-fallback">
+         🍧
+        </div>
+       </div>
+       <h3 class="text-xl font-bold text-amber-800 mb-2">Nyendol</h3>
+       <p class="text-gray-600 mb-4">Perpaduan cendol hijau lembut, gula aren legit, santan gurih, jeung es batu seger — nyatu jadi rasa yang ngangenin pisan!</p>
+       <div class="flex justify-between items-center mb-4"><span class="text-2xl font-bold text-amber-600">Rp 9.000</span>
+       </div><button onclick="addToCart('Cendol', 9000)" class="w-full bg-gradient-to-r from-amber-600 to-orange-600 text-white py-2 rounded-lg hover:from-amber-700 hover:to-orange-700 transition-all"> Tambah ke Keranjang </button>
+      </div>
+     </div>
+    </div>
+   </section><!-- Sponsors Section -->
+   <section id="sponsors" class="py-20 px-4">
+    <div class="max-w-6xl mx-auto">
+     <h2 class="text-4xl font-bold text-center text-amber-800 mb-12">Kolaborasi Sponsor</h2>
+     <div class="grid grid-cols-1 md:grid-cols-2 gap-8"><!-- DLH Kang Pisman -->
+      <div class="bg-white/90 backdrop-blur-md rounded-xl p-8 shadow-xl traditional-border">
+       <div class="text-center mb-6">
+        <div class="w-full h-48 rounded-lg overflow-hidden mb-4 bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center"><img id="dlh-image" class="w-full h-full object-cover" src="" alt="Kegiatan DLH Kang Pisman" style="display: none;" onerror="this.style.display='none';">
+         <div id="dlh-fallback" class="text-center"><span class="text-green-600 text-4xl mb-2 block">♻️</span>
+          <p class="text-green-700 text-sm">Foto Kegiatan DLH</p>
+         </div>
+        </div>
+        <h3 class="text-2xl font-bold text-amber-800">DLH Program Kang Pisman</h3>
+       </div>
+       <p class="text-gray-700 text-center leading-relaxed">Berkolaborasi dengan Dinas Lingkungan Hidup dalam program Kang Pisman untuk memilah sampah anorganik. Bersama-sama kita ciptakan lingkungan yang lebih bersih dan berkelanjutan.</p>
+      </div><!-- Nooveleum -->
+      <div class="bg-white/90 backdrop-blur-md rounded-xl p-8 shadow-xl traditional-border">
+       <div class="text-center mb-6">
+        <div class="w-full h-48 rounded-lg overflow-hidden mb-4 bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center"><img id="nooveleum-image" class="w-full h-full object-cover" src="" alt="Kegiatan Nooveleum" style="display: none;" onerror="this.style.display='none';">
+         <div id="nooveleum-fallback" class="text-center"><span class="text-blue-600 text-4xl mb-2 block">🛢️</span>
+          <p class="text-blue-700 text-sm">Foto Kegiatan Nooveleum</p>
+         </div>
+        </div>
+        <h3 class="text-2xl font-bold text-amber-800">Nooveleum</h3>
+       </div>
+       <p class="text-gray-700 text-center leading-relaxed">Bermitra dengan Nooveleum yang bergerak dalam mengumpulkan minyak bekas untuk dimanfaatkan kembali. Mendukung ekonomi sirkular dan pengurangan limbah minyak jelantah.</p>
+      </div>
+     </div>
+    </div>
+   </section><!-- Contact Section -->
+   <section id="contact" class="py-20 px-4 bg-white/20">
+    <div class="max-w-4xl mx-auto">
+     <h2 class="text-4xl font-bold text-center text-amber-800 mb-12">Hubungi Kami</h2>
+     <div class="bg-white/90 backdrop-blur-md rounded-xl p-8 shadow-xl traditional-border">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+       <div>
+        <h3 class="text-xl font-bold text-amber-800 mb-4">Kontak Person</h3>
+        <div class="space-y-3">
+         <div class="flex items-center space-x-3"><span class="text-green-600 text-xl">📱</span> <span id="whatsapp-display">085795747115</span>
+         </div>
+         <div class="flex items-center space-x-3">
+          <div class="w-8 h-8 rounded-lg overflow-hidden bg-gradient-to-br from-pink-100 to-pink-200 flex items-center justify-center"><img id="instagram-image" class="w-full h-full object-cover" src="" alt="Instagram" style="display: none;" onerror="this.style.display='none';">
+           <div id="instagram-fallback" class="text-center"><span class="text-pink-600 text-xl">📷</span>
+            <p class="text-pink-600 text-xs mt-1">Instagram</p>
+           </div>
+          </div><span class="text-gray-700">@loropinara</span>
+         </div>
+         <div class="flex items-center space-x-3">
+          <div class="w-8 h-8 rounded-lg overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center"><img id="tiktok-image" class="w-full h-full object-cover" src="" alt="TikTok" style="display: none;" onerror="this.style.display='none';">
+           <div id="tiktok-fallback" class="text-center"><span class="text-black text-xl">🎵</span>
+            <p class="text-gray-600 text-xs mt-1">TikTok</p>
+           </div>
+          </div><span class="text-gray-700">@loropinara</span>
+         </div>
+        </div>
+       </div>
+       <div>
+        <h3 class="text-xl font-bold text-amber-800 mb-4">Lokasi Bazaar</h3>
+        <div class="flex items-start space-x-3"><span class="text-red-600 text-xl">📍</span>
+         <div>
+          <p class="font-medium">SMAN 1 Bandung</p>
+          <p class="text-gray-600 text-sm">Jl. Ir. H. Juanda No.93, Lb. Siliwangi, Kecamatan Coblong, Kota Bandung, Jawa Barat 40132</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section>
+  </main>
+  <script>
+        // Configuration object
+        const defaultConfig = {
+            company_logo: "balnos/logoloropinara.jpg",
+            company_name: "LoroPinara",
+            company_slogan: "Reviving Tradition, Shaping The Future",
+            event_date: "Bazaar Makanan Nusantara",
+            whatsapp_number: "085795747115",
+            sate_photo: "balnos/cateacin.jpg",
+            ketan_photo: "balnos/ketane.jpg",
+            escekek_photo: "balnos/segere.jpg",
+            siomay_photo: "balnos/soyumi.jpg",
+            cendol_photo: "balnos/nyendol.jpg",
+            dlh_photo: "balnos/dlh.jpg",
+            nooveleum_photo: "balnos/dlh.jpg",
+            instagram_photo: "balnos/assetig.jpeg",
+            tiktok_photo: "balnos/assettiktok.png",
+            contact_photo: "balnos/assetwa.jpeg"
+        };
+
+        // Function to handle local image files
+        function processImagePath(imagePath) {
+            if (!imagePath || imagePath.trim() === '') return '';
+            
+            // If it's already a full URL, return as is
+            if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
+                return imagePath;
+            }
+            
+            // For local files, return the path as is (relative to the HTML file)
+            return imagePath;
+        }
+
+        // Function to update company logo
+        function updateCompanyLogo(config) {
+            const logoImg = document.getElementById('company-logo');
+            const logoFallback = document.getElementById('logo-fallback');
+            const logoPath = config.company_logo || defaultConfig.company_logo;
+            
+            if (logoPath && logoPath.trim() !== '') {
+                const imagePath = processImagePath(logoPath);
+                logoImg.src = imagePath;
+                logoImg.style.display = 'block';
+                logoFallback.style.display = 'none';
+                
+                // Handle image load error
+                logoImg.onload = function() {
+                    logoFallback.style.display = 'none';
+                };
+                
+                logoImg.onerror = function() {
+                    logoImg.style.display = 'none';
+                    logoFallback.style.display = 'flex';
+                };
+            } else {
+                logoImg.style.display = 'none';
+                logoFallback.style.display = 'flex';
+            }
+        }
+
+        // Function to update menu images
+        function updateMenuImages(config) {
+            const menuItems = [
+                { id: 'sate', photo: config.sate_photo || defaultConfig.sate_photo },
+                { id: 'ketan', photo: config.ketan_photo || defaultConfig.ketan_photo },
+                { id: 'escekek', photo: config.escekek_photo || defaultConfig.escekek_photo },
+                { id: 'siomay', photo: config.siomay_photo || defaultConfig.siomay_photo },
+                { id: 'cendol', photo: config.cendol_photo || defaultConfig.cendol_photo }
+            ];
+
+            menuItems.forEach(item => {
+                const img = document.getElementById(`${item.id}-image`);
+                const fallback = document.getElementById(`${item.id}-fallback`);
+                
+                if (item.photo && item.photo.trim() !== '') {
+                    const imagePath = processImagePath(item.photo);
+                    img.src = imagePath;
+                    img.style.display = 'block';
+                    fallback.style.display = 'none';
+                    
+                    // Handle image load error
+                    img.onload = function() {
+                        fallback.style.display = 'none';
+                    };
+                    
+                    img.onerror = function() {
+                        img.style.display = 'none';
+                        fallback.style.display = 'flex';
+                    };
+                } else {
+                    img.style.display = 'none';
+                    fallback.style.display = 'flex';
+                }
+            });
+        }
+
+        // Function to update sponsor images
+        function updateSponsorImages(config) {
+            const sponsorItems = [
+                { id: 'dlh', photo: config.dlh_photo || defaultConfig.dlh_photo },
+                { id: 'nooveleum', photo: config.nooveleum_photo || defaultConfig.nooveleum_photo }
+            ];
+
+            sponsorItems.forEach(item => {
+                const img = document.getElementById(`${item.id}-image`);
+                const fallback = document.getElementById(`${item.id}-fallback`);
+                
+                if (item.photo && item.photo.trim() !== '') {
+                    const imagePath = processImagePath(item.photo);
+                    img.src = imagePath;
+                    img.style.display = 'block';
+                    fallback.style.display = 'none';
+                    
+                    // Handle image load error
+                    img.onload = function() {
+                        fallback.style.display = 'none';
+                    };
+                    
+                    img.onerror = function() {
+                        img.style.display = 'none';
+                        fallback.style.display = 'block';
+                    };
+                } else {
+                    img.style.display = 'none';
+                    fallback.style.display = 'block';
+                }
+            });
+        }
+
+        // Function to update social media images
+        function updateSocialImages(config) {
+            const socialItems = [
+                { id: 'instagram', photo: config.instagram_photo || defaultConfig.instagram_photo },
+                { id: 'tiktok', photo: config.tiktok_photo || defaultConfig.tiktok_photo }
+            ];
+
+            socialItems.forEach(item => {
+                const img = document.getElementById(`${item.id}-image`);
+                const fallback = document.getElementById(`${item.id}-fallback`);
+                
+                if (item.photo && item.photo.trim() !== '') {
+                    const imagePath = processImagePath(item.photo);
+                    img.src = imagePath;
+                    img.style.display = 'block';
+                    fallback.style.display = 'none';
+                    
+                    // Handle image load error
+                    img.onload = function() {
+                        fallback.style.display = 'none';
+                    };
+                    
+                    img.onerror = function() {
+                        img.style.display = 'none';
+                        fallback.style.display = 'block';
+                    };
+                } else {
+                    img.style.display = 'none';
+                    fallback.style.display = 'block';
+                }
+            });
+        }
+
+        // Function to update contact person image
+        function updateContactImage(config) {
+            const img = document.getElementById('contact-image');
+            const fallback = document.getElementById('contact-fallback');
+            const contactPhoto = config.contact_photo || defaultConfig.contact_photo;
+            
+            if (contactPhoto && contactPhoto.trim() !== '') {
+                const imagePath = processImagePath(contactPhoto);
+                img.src = imagePath;
+                img.style.display = 'block';
+                fallback.style.display = 'none';
+                
+                // Handle image load error
+                img.onload = function() {
+                    fallback.style.display = 'none';
+                };
+                
+                img.onerror = function() {
+                    img.style.display = 'none';
+                    fallback.style.display = 'block';
+                };
+            } else {
+                img.style.display = 'none';
+                fallback.style.display = 'block';
+            }
+        }
+
+        // Cart functionality
+        let cart = [];
+        let cartTotal = 0;
+
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            const overlay = document.getElementById('cart-overlay');
+            
+            if (sidebar.classList.contains('open')) {
+                sidebar.classList.remove('open');
+                overlay.classList.remove('active');
+            } else {
+                sidebar.classList.add('open');
+                overlay.classList.add('active');
+            }
+        }
+
+        function addToCart(itemName, price) {
+            cart.push({
+                name: itemName,
+                price: price,
+                baseItem: itemName
+            });
+            
+            updateCartDisplay();
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartDisplay();
+        }
+
+        function updateCartDisplay() {
+            const cartItems = document.getElementById('cart-items');
+            const cartBadge = document.getElementById('cart-badge');
+            const cartTotalElement = document.getElementById('cart-total');
+            const checkoutBtn = document.getElementById('checkout-btn');
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p class="text-gray-500 text-center">Keranjang masih kosong</p>';
+                cartBadge.style.display = 'none';
+                checkoutBtn.disabled = true;
+                cartTotal = 0;
+            } else {
+                cartBadge.style.display = 'flex';
+                cartBadge.textContent = cart.length;
+                checkoutBtn.disabled = false;
+                
+                cartTotal = cart.reduce((sum, item) => sum + item.price, 0);
+                
+                cartItems.innerHTML = cart.map((item, index) => `
+                    <div class="flex justify-between items-center py-3 border-b">
+                        <div class="flex-1">
+                            <h4 class="font-medium text-gray-800">${item.name}</h4>
+                            <p class="text-amber-600 font-medium">Rp ${item.price.toLocaleString('id-ID')}</p>
+                        </div>
+                        <button onclick="removeFromCart(${index})" class="text-red-500 hover:text-red-700 ml-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                            </svg>
+                        </button>
+                    </div>
+                `).join('');
+            }
+            
+            cartTotalElement.textContent = `Rp ${cartTotal.toLocaleString('id-ID')}`;
+        }
+
+        function checkout() {
+            if (cart.length === 0) return;
+            
+            const config = window.elementSdk ? window.elementSdk.config : defaultConfig;
+            const whatsappNumber = config.whatsapp_number || defaultConfig.whatsapp_number;
+            
+            let message = "Haii! Saya ingin memesan dari LoroPinara:\n\n";
+            
+            cart.forEach((item, index) => {
+                message += `${index + 1}. ${item.name} - Rp ${item.price.toLocaleString('id-ID')}\n`;
+            });
+            
+            message += `\nTotal: Rp ${cartTotal.toLocaleString('id-ID')}\n\n`;
+            message += "Terima kasih!";
+            
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+            
+            window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+        }
+
+        // Navbar scroll functionality
+        let lastScrollTop = 0;
+        function handleNavbarScroll() {
+            const navbar = document.getElementById('navbar');
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            
+            if (scrollTop > lastScrollTop && scrollTop > 100) {
+                // Scrolling down - hide navbar
+                navbar.style.transform = 'translateY(-100%)';
+            } else {
+                // Scrolling up - show navbar
+                navbar.style.transform = 'translateY(0)';
+            }
+            
+            lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
+        }
+
+        // Countdown functionality
+  function updateCountdown() {
+    const eventDate = new Date('2025-11-13T00:00:00'); // target tanggal
+    const now = new Date();
+    const difference = eventDate.getTime() - now.getTime();
+
+    if (difference > 0) {
+      const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+      document.getElementById('days').textContent = days.toString().padStart(2, '0');
+      document.getElementById('hours').textContent = hours.toString().padStart(2, '0');
+      document.getElementById('minutes').textContent = minutes.toString().padStart(2, '0');
+      document.getElementById('seconds').textContent = seconds.toString().padStart(2, '0');
+    } else {
+      document.getElementById('days').textContent = '00';
+      document.getElementById('hours').textContent = '00';
+      document.getElementById('minutes').textContent = '00';
+      document.getElementById('seconds').textContent = '00';
+    }
+  }
+
+  // 🕐 Tambahkan baris ini biar update setiap detik
+  setInterval(updateCountdown, 1000);
+
+  // Jalankan pertama kali juga, biar tidak tunggu 1 detik
+  updateCountdown();
+
+        // Element SDK integration
+        async function onConfigChange(config) {
+            // Update company logo
+            updateCompanyLogo(config);
+            
+            // Update company name and slogan
+            document.getElementById('company-name').textContent = config.company_name || defaultConfig.company_name;
+            document.getElementById('company-slogan').textContent = config.company_slogan || defaultConfig.company_slogan;
+            
+            // Update event date
+            document.getElementById('event-date-display').textContent = config.event_date || defaultConfig.event_date;
+            
+            // Update WhatsApp number
+            document.getElementById('whatsapp-display').textContent = config.whatsapp_number || defaultConfig.whatsapp_number;
+            
+            // Update menu images
+            updateMenuImages(config);
+            
+            // Update sponsor images
+            updateSponsorImages(config);
+            
+            // Update social media images
+            updateSocialImages(config);
+            
+            // Update contact person image
+            updateContactImage(config);
+        }
+
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            };
+        }
+
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ["company_logo", config.company_logo || defaultConfig.company_logo],
+                ["company_name", config.company_name || defaultConfig.company_name],
+                ["company_slogan", config.company_slogan || defaultConfig.company_slogan],
+                ["sate_photo", config.sate_photo || defaultConfig.sate_photo],
+                ["ketan_photo", config.ketan_photo || defaultConfig.ketan_photo],
+                ["escekek_photo", config.escekek_photo || defaultConfig.escekek_photo],
+                ["siomay_photo", config.siomay_photo || defaultConfig.siomay_photo],
+                ["cendol_photo", config.cendol_photo || defaultConfig.cendol_photo],
+                ["dlh_photo", config.dlh_photo || defaultConfig.dlh_photo],
+                ["nooveleum_photo", config.nooveleum_photo || defaultConfig.nooveleum_photo],
+                ["instagram_photo", config.instagram_photo || defaultConfig.instagram_photo],
+                ["tiktok_photo", config.tiktok_photo || defaultConfig.tiktok_photo],
+                ["event_date", config.event_date || defaultConfig.event_date],
+                ["contact_photo", config.contact_photo || defaultConfig.contact_photo],
+                ["whatsapp_number", config.whatsapp_number || defaultConfig.whatsapp_number]
+            ]);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize countdown
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+            
+            // Initialize navbar scroll behavior
+            window.addEventListener('scroll', handleNavbarScroll);
+            
+            // Initialize logo, menu images, sponsor images, social images, and contact image with default config
+            updateCompanyLogo(defaultConfig);
+            updateMenuImages(defaultConfig);
+            updateSponsorImages(defaultConfig);
+            updateSocialImages(defaultConfig);
+            updateContactImage(defaultConfig);
+            
+            // Initialize Element SDK if available
+            if (window.elementSdk) {
+                window.elementSdk.init({
+                    defaultConfig: defaultConfig,
+                    onConfigChange: onConfigChange,
+                    mapToCapabilities: mapToCapabilities,
+                    mapToEditPanelValues: mapToEditPanelValues
+                });
+            }
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'994ecf87a4293d92',t:'MTc2MTUzMjYzNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
